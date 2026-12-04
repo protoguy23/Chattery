@@ -18,12 +18,6 @@
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .msg-animate { animation: fadeSlideUp 0.18s ease-out forwards; }
     .ambient-glow {
       background:
         radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.15), transparent 40%),
@@ -45,8 +39,8 @@
       </div>
 
       <div class="grid grid-cols-2 bg-obsidian-950 p-1 rounded-xl border border-white/10 mb-6">
-        <button id="tabLogin" type="button" class="py-2 text-xs font-semibold rounded-lg bg-zinc-800 text-white transition">Sign In</button>
-        <button id="tabRegister" type="button" class="py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-zinc-200 transition">Create Account</button>
+        <button id="tabLogin" type="button" class="py-2 text-xs font-semibold rounded-lg bg-zinc-800 text-white transition cursor-pointer">Sign In</button>
+        <button id="tabRegister" type="button" class="py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-zinc-200 transition cursor-pointer">Create Account</button>
       </div>
 
       <div id="authError" class="hidden mb-4 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs"></div>
@@ -73,7 +67,7 @@
           <input id="authPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-obsidian-950 border border-white/10 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
         </div>
 
-        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 mt-2 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 text-white text-sm font-semibold rounded-xl transition shadow-lg shadow-indigo-500/25">
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 mt-2 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 text-white text-sm font-semibold rounded-xl transition shadow-lg shadow-indigo-500/25 cursor-pointer">
           Sign In
         </button>
       </form>
@@ -81,71 +75,4 @@
   </div>
 
   <!-- MOBILE BACKDROP -->
-  <div id="mobileOverlay" class="hidden fixed inset-0 z-30 bg-black/60 lg:hidden"></div>
-
-  <!-- MAIN APP -->
-  <div id="appLayout" class="hidden w-full h-full flex relative">
-
-    <!-- LEFT SIDEBAR -->
-    <aside id="leftSidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-obsidian-900 border-r border-white/10 flex flex-col shrink-0 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200">
-      <div class="h-14 px-4 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-bold text-xs text-white">C</div>
-          <span class="font-bold text-[15px] tracking-tight text-white">Chattery</span>
-        </div>
-        <button id="openRoomModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-indigo-500/20 text-zinc-300 hover:text-indigo-300 border border-white/10 transition text-xs font-medium">+ New</button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-        <div class="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Channels</div>
-        <div id="roomList" class="space-y-0.5"></div>
-      </div>
-
-      <div class="p-3 m-2.5 rounded-2xl bg-obsidian-950 border border-white/10 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="relative shrink-0">
-            <div id="myAvatar" class="w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs text-white"></div>
-            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-black"></span>
-          </div>
-          <div class="truncate">
-            <div id="myUsername" class="text-xs font-semibold text-zinc-100 truncate"></div>
-            <div class="text-[11px] text-zinc-500">Active now</div>
-          </div>
-        </div>
-        <button id="logoutBtn" type="button" title="Sign Out" class="px-2 py-1 text-xs text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition">Logout</button>
-      </div>
-    </aside>
-
-    <!-- CENTER CHAT -->
-    <main class="flex-1 flex flex-col min-w-0 bg-obsidian-950">
-      <header class="h-14 px-4 lg:px-6 border-b border-white/10 flex items-center justify-between bg-obsidian-950 shrink-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <button id="mobileMenuBtn" type="button" class="lg:hidden px-2 py-1 text-zinc-400 hover:text-white rounded-lg bg-white/5 text-sm">☰</button>
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-zinc-400 text-xs font-semibold shrink-0">#</span>
-            <h2 id="activeRoomName" class="font-semibold text-sm text-white truncate">general</h2>
-            <span class="hidden sm:inline text-zinc-700">|</span>
-            <p id="activeRoomTopic" class="hidden sm:block text-xs text-zinc-400 truncate"></p>
-          </div>
-        </div>
-
-        <button id="mobileMembersBtn" type="button" class="md:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 text-xs text-zinc-300">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="mobileOnlineCount">0</span>
-        </button>
-      </header>
-
-      <div id="messagesContainer" class="flex-1 overflow-y-auto px-4 lg:px-6 py-5 space-y-1"></div>
-
-      <div id="typingIndicator" class="h-6 px-5 lg:px-7 text-[11px] text-zinc-400 flex items-center gap-1.5 shrink-0"></div>
-
-      <form id="messageForm" class="px-4 lg:px-6 pb-4 pt-1 shrink-0">
-        <div class="flex items-center gap-2 bg-obsidian-900 border border-white/10 focus-within:border-indigo-500 rounded-2xl px-4 py-2">
-          <input id="messageInput" type="text" autocomplete="off" placeholder="Message #general..." class="flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none py-1" />
-          <button type="submit" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition">Send</button>
-        </div>
-      </form>
-    </main>
-
-    <!-- RIGHT SIDEBAR -->
-    <aside id="rightSidebar" class="
+  <div id="mobileOverlay" class="hidden fixed
