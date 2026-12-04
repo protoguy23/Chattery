@@ -18,6 +18,11 @@
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 999px; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-animate { animation: fadeSlideUp 0.18s ease-out forwards; }
     .ambient-glow {
       background:
         radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.15), transparent 40%),
@@ -75,4 +80,483 @@
   </div>
 
   <!-- MOBILE BACKDROP -->
-  <div id="mobileOverlay" class="hidden fixed
+  <div id="mobileOverlay" class="hidden fixed inset-0 z-30 bg-black/60 lg:hidden"></div>
+
+  <!-- MAIN APP -->
+  <div id="appLayout" class="hidden w-full h-full flex relative">
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="leftSidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-obsidian-900 border-r border-white/10 flex flex-col shrink-0 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200">
+      <div class="h-14 px-4 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-bold text-xs text-white">C</div>
+          <span class="font-bold text-[15px] tracking-tight text-white">Chattery</span>
+        </div>
+        <button id="openRoomModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-indigo-500/20 text-zinc-300 hover:text-indigo-300 border border-white/10 transition text-xs font-medium cursor-pointer">+ New</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <div class="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Channels</div>
+        <div id="roomList" class="space-y-0.5"></div>
+      </div>
+
+      <div class="p-3 m-2.5 rounded-2xl bg-obsidian-950 border border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="relative shrink-0">
+            <div id="myAvatar" class="w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs text-white"></div>
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-black"></span>
+          </div>
+          <div class="truncate">
+            <div id="myUsername" class="text-xs font-semibold text-zinc-100 truncate"></div>
+            <div class="text-[11px] text-zinc-500">Active now</div>
+          </div>
+        </div>
+        <button id="logoutBtn" type="button" title="Sign Out" class="px-2 py-1 text-xs text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition cursor-pointer">Logout</button>
+      </div>
+    </aside>
+
+    <!-- CENTER CHAT -->
+    <main class="flex-1 flex flex-col min-w-0 bg-obsidian-950">
+      <header class="h-14 px-4 lg:px-6 border-b border-white/10 flex items-center justify-between bg-obsidian-950 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="mobileMenuBtn" type="button" class="lg:hidden px-2 py-1 text-zinc-400 hover:text-white rounded-lg bg-white/5 text-sm">&#9776;</button>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-zinc-400 text-xs font-semibold shrink-0">#</span>
+            <h2 id="activeRoomName" class="font-semibold text-sm text-white truncate">general</h2>
+            <span class="hidden sm:inline text-zinc-700">|</span>
+            <p id="activeRoomTopic" class="hidden sm:block text-xs text-zinc-400 truncate"></p>
+          </div>
+        </div>
+
+        <button id="mobileMembersBtn" type="button" class="md:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 text-xs text-zinc-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="mobileOnlineCount">0</span>
+        </button>
+      </header>
+
+      <div id="messagesContainer" class="flex-1 overflow-y-auto px-4 lg:px-6 py-5 space-y-1"></div>
+
+      <div id="typingIndicator" class="h-6 px-5 lg:px-7 text-[11px] text-zinc-400 flex items-center gap-1.5 shrink-0"></div>
+
+      <form id="messageForm" class="px-4 lg:px-6 pb-4 pt-1 shrink-0">
+        <div class="flex items-center gap-2 bg-obsidian-900 border border-white/10 focus-within:border-indigo-500 rounded-2xl px-4 py-2">
+          <input id="messageInput" type="text" autocomplete="off" placeholder="Message #general..." class="flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none py-1" />
+          <button type="submit" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition cursor-pointer">Send</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside id="rightSidebar" class="fixed inset-y-0 right-0 z-40 w-60 bg-obsidian-900 border-l border-white/10 flex flex-col shrink-0 transform translate-x-full md:translate-x-0 md:static transition-transform duration-200">
+      <div class="h-14 px-4 border-b border-white/10 flex items-center justify-between">
+        <span id="onlineCountLabel" class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Online &mdash; 0</span>
+      </div>
+      <div id="memberList" class="flex-1 overflow-y-auto p-3 space-y-1"></div>
+    </aside>
+  </div>
+
+  <!-- CREATE ROOM MODAL -->
+  <div id="newRoomModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-obsidian-900 border border-white/10 rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">Create a Channel</h3>
+        <button id="closeRoomModalBtn" type="button" class="text-zinc-500 hover:text-zinc-300 px-2 py-1 rounded-lg">&#10005;</button>
+      </div>
+      <form id="createRoomForm" class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-medium text-zinc-400 mb-1.5">Channel Name</label>
+          <input id="newRoomName" type="text" required placeholder="music-lounge" class="w-full px-3.5 py-2 bg-obsidian-950 border border-white/10 rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-zinc-400 mb-1.5">Topic (Optional)</label>
+          <input id="newRoomTopic" type="text" placeholder="What is this channel about?" class="w-full px-3.5 py-2 bg-obsidian-950 border border-white/10 rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancelRoomModalBtn" type="button" class="px-4 py-2 text-xs font-medium text-zinc-400 hover:text-white rounded-xl">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl">Create Channel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const COLORS = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#3b82f6', '#8b5cf6', '#f43f5e'];
+      const QUICK_EMOJIS = ['\uD83D\uDC4D', '\u2764\uFE0F', '\uD83D\uDE02', '\uD83D\uDD25'];
+      let selectedColor = COLORS[0];
+      let authMode = 'login';
+      let token = localStorage.getItem('chattery_token');
+      let currentUser = null;
+      let rooms = [];
+      let activeRoomId = 'general';
+      let socket = null;
+      let typingUsers = new Set();
+      let typingTimeout = null;
+      let lastRenderedMsg = null;
+
+      function switchAuthTab(mode) {
+        authMode = mode;
+        document.getElementById('authError').classList.add('hidden');
+        document.getElementById('tabLogin').className = mode === 'login'
+          ? 'py-2 text-xs font-semibold rounded-lg bg-zinc-800 text-white transition cursor-pointer'
+          : 'py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-zinc-200 transition cursor-pointer';
+        document.getElementById('tabRegister').className = mode === 'register'
+          ? 'py-2 text-xs font-semibold rounded-lg bg-zinc-800 text-white transition cursor-pointer'
+          : 'py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-zinc-200 transition cursor-pointer';
+        document.getElementById('registerFields').classList.toggle('hidden', mode === 'login');
+        document.getElementById('emailLabel').textContent = mode === 'login' ? 'Email or Username' : 'Email Address';
+        document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Sign In' : 'Create Account';
+      }
+
+      document.getElementById('tabLogin').addEventListener('click', () => switchAuthTab('login'));
+      document.getElementById('tabRegister').addEventListener('click', () => switchAuthTab('register'));
+
+      const swatchContainer = document.getElementById('colorSwatches');
+      COLORS.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-6 h-6 rounded-full transition cursor-pointer ' + (c === selectedColor ? 'ring-2 ring-white scale-110' : 'opacity-75 hover:opacity-100');
+        btn.style.backgroundColor = c;
+        btn.addEventListener('click', () => {
+          selectedColor = c;
+          Array.from(swatchContainer.children).forEach(el => {
+            el.className = 'w-6 h-6 rounded-full transition cursor-pointer opacity-75 hover:opacity-100';
+          });
+          btn.className = 'w-6 h-6 rounded-full transition cursor-pointer ring-2 ring-white scale-110';
+        });
+        swatchContainer.appendChild(btn);
+      });
+
+      document.getElementById('authForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const errBox = document.getElementById('authError');
+        errBox.classList.add('hidden');
+
+        const email = document.getElementById('authEmail').value;
+        const password = document.getElementById('authPassword').value;
+        const username = document.getElementById('regUsername').value;
+
+        const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
+        const body = authMode === 'login' ? { email, password } : { username, email, password, color: selectedColor };
+
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            errBox.textContent = data.error || 'Authentication failed';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          token = data.token;
+          localStorage.setItem('chattery_token', token);
+          currentUser = data.user;
+          initApp();
+        } catch (err) {
+          errBox.textContent = 'Network error. Please try again.';
+          errBox.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('chattery_token');
+        location.reload();
+      });
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('leftSidebar').classList.toggle('-translate-x-full');
+        document.getElementById('mobileOverlay').classList.toggle('hidden');
+      });
+      document.getElementById('mobileMembersBtn').addEventListener('click', () => {
+        document.getElementById('rightSidebar').classList.toggle('translate-x-full');
+        document.getElementById('mobileOverlay').classList.toggle('hidden');
+      });
+      function closeMobileDrawers() {
+        document.getElementById('leftSidebar').classList.add('-translate-x-full');
+        document.getElementById('rightSidebar').classList.add('translate-x-full');
+        document.getElementById('mobileOverlay').classList.add('hidden');
+      }
+      document.getElementById('mobileOverlay').addEventListener('click', closeMobileDrawers);
+
+      document.getElementById('openRoomModalBtn').addEventListener('click', () => {
+        document.getElementById('newRoomModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('newRoomName').focus(), 50);
+      });
+      function closeNewRoomModal() {
+        document.getElementById('newRoomModal').classList.add('hidden');
+      }
+      document.getElementById('closeRoomModalBtn').addEventListener('click', closeNewRoomModal);
+      document.getElementById('cancelRoomModalBtn').addEventListener('click', closeNewRoomModal);
+
+      document.getElementById('createRoomForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const name = document.getElementById('newRoomName').value;
+        const topic = document.getElementById('newRoomTopic').value;
+        const res = await fetch('/api/rooms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ name, topic })
+        });
+        const data = await res.json();
+        if (res.ok && data.room) {
+          document.getElementById('newRoomName').value = '';
+          document.getElementById('newRoomTopic').value = '';
+          closeNewRoomModal();
+          if (!rooms.find(r => r.id === data.room.id)) rooms.push(data.room);
+          joinRoom(data.room.id);
+        } else {
+          alert(data.error || 'Could not create room');
+        }
+      });
+
+      document.getElementById('messageForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const input = document.getElementById('messageInput');
+        const text = input.value.trim();
+        if (!text || !socket) return;
+        socket.emit('message:send', { roomId: activeRoomId, text });
+        socket.emit('typing:stop', activeRoomId);
+        input.value = '';
+      });
+
+      document.getElementById('messageInput').addEventListener('input', function () {
+        if (!socket) return;
+        socket.emit('typing:start', activeRoomId);
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => socket.emit('typing:stop', activeRoomId), 1500);
+      });
+
+      async function checkSession() {
+        if (!token) return;
+        try {
+          const res = await fetch('/api/auth/me', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          if (!res.ok) {
+            localStorage.removeItem('chattery_token');
+            return;
+          }
+          const data = await res.json();
+          currentUser = data.user;
+          initApp();
+        } catch (err) {}
+      }
+
+      async function initApp() {
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('appLayout').classList.remove('hidden');
+
+        document.getElementById('myUsername').textContent = currentUser.username;
+        const avatar = document.getElementById('myAvatar');
+        avatar.textContent = currentUser.username[0].toUpperCase();
+        avatar.style.backgroundColor = currentUser.color;
+
+        await loadRooms();
+        connectSocket();
+        joinRoom(activeRoomId);
+      }
+
+      async function loadRooms() {
+        const res = await fetch('/api/rooms', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        rooms = data.rooms || [];
+        renderRooms();
+      }
+
+      function renderRooms() {
+        const list = document.getElementById('roomList');
+        list.innerHTML = '';
+        rooms.forEach(r => {
+          const active = r.id === activeRoomId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-3 py-2 rounded-xl text-[13px] flex items-center gap-2.5 transition cursor-pointer ' +
+            (active ? 'bg-indigo-500/15 text-white font-semibold border border-indigo-500/30' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200 font-medium');
+          btn.innerHTML = '<span class="' + (active ? 'text-indigo-400' : 'text-zinc-600') + ' font-semibold">#</span><span class="truncate">' + escapeHtml(r.name) + '</span>';
+          btn.addEventListener('click', () => {
+            joinRoom(r.id);
+            closeMobileDrawers();
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      async function joinRoom(roomId) {
+        activeRoomId = roomId;
+        lastRenderedMsg = null;
+        typingUsers.clear();
+        renderTyping();
+        renderRooms();
+
+        const room = rooms.find(r => r.id === roomId);
+        document.getElementById('activeRoomName').textContent = room ? room.name : roomId;
+        document.getElementById('activeRoomTopic').textContent = room ? room.topic : '';
+        document.getElementById('messageInput').placeholder = 'Message #' + (room ? room.name : roomId) + '...';
+
+        if (socket) socket.emit('room:join', roomId);
+
+        const res = await fetch('/api/rooms/' + roomId + '/messages', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        const container = document.getElementById('messagesContainer');
+        container.innerHTML =
+          '<div class="pb-6 mb-4 border-b border-white/10">' +
+            '<div class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 font-bold text-lg mb-3">#</div>' +
+            '<h3 class="text-lg font-bold text-white">Welcome to #' + escapeHtml(room ? room.name : roomId) + '</h3>' +
+            '<p class="text-xs text-zinc-400 mt-1">' + escapeHtml(room ? room.topic : 'Start the conversation below.') + '</p>' +
+          '</div>';
+        (data.messages || []).forEach(msg => appendMessage(msg, false));
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function connectSocket() {
+        if (typeof io === 'undefined') return;
+        socket = io({ auth: { token } });
+
+        socket.on('room:created', (room) => {
+          if (!rooms.find(r => r.id === room.id)) {
+            rooms.push(room);
+            renderRooms();
+          }
+        });
+
+        socket.on('room:presence', ({ roomId, members }) => {
+          if (roomId !== activeRoomId) return;
+          document.getElementById('onlineCountLabel').textContent = 'Online \u2014 ' + members.length;
+          document.getElementById('mobileOnlineCount').textContent = members.length;
+          const list = document.getElementById('memberList');
+          list.innerHTML = '';
+          members.forEach(m => {
+            const div = document.createElement('div');
+            div.className = 'flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-white/5 transition';
+            div.innerHTML =
+              '<div class="relative shrink-0">' +
+                '<div class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-semibold text-white" style="background:' + m.color + '">' + escapeHtml(m.username[0].toUpperCase()) + '</div>' +
+                '<span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-black"></span>' +
+              '</div>' +
+              '<span class="text-xs font-medium text-zinc-200 truncate">' + escapeHtml(m.username) + '</span>';
+            list.appendChild(div);
+          });
+        });
+
+        socket.on('message:new', (msg) => {
+          if (msg.roomId !== activeRoomId) return;
+          appendMessage(msg, true);
+          const container = document.getElementById('messagesContainer');
+          container.scrollTop = container.scrollHeight;
+        });
+
+        socket.on('message:updated', (msg) => {
+          if (msg.roomId !== activeRoomId) return;
+          const el = document.getElementById('msg-' + msg.id);
+          if (el) {
+            const isGrouped = el.dataset.grouped === 'true';
+            el.replaceWith(createMessageElement(msg, isGrouped, false));
+          }
+        });
+
+        socket.on('message:deleted', ({ roomId, messageId }) => {
+          if (roomId !== activeRoomId) return;
+          const el = document.getElementById('msg-' + messageId);
+          if (el) el.remove();
+        });
+
+        socket.on('typing:update', ({ roomId, username, isTyping }) => {
+          if (roomId !== activeRoomId || username === currentUser.username) return;
+          if (isTyping) typingUsers.add(username);
+          else typingUsers.delete(username);
+          renderTyping();
+        });
+      }
+
+      function createMessageElement(msg, isGrouped, animate) {
+        const wrapper = document.createElement('div');
+        wrapper.id = 'msg-' + msg.id;
+        wrapper.dataset.grouped = isGrouped ? 'true' : 'false';
+        wrapper.className = 'group relative flex items-start gap-3.5 hover:bg-white/5 -mx-3 px-3 rounded-xl transition ' + (isGrouped ? 'py-0.5' : 'pt-3 pb-1 mt-1') + (animate ? ' msg-animate' : '');
+
+        const time = new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const isMine = msg.userId === currentUser.id;
+
+        let reactionsHtml = '';
+        for (const [emoji, users] of Object.entries(msg.reactions || {})) {
+          const reacted = users.includes(currentUser.username);
+          reactionsHtml += '<button type="button" data-action="react" data-id="' + msg.id + '" data-emoji="' + emoji + '" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ' + (reacted ? 'bg-indigo-500/20 border-indigo-500/50 text-indigo-200' : 'bg-white/5 border-white/10 text-zinc-300') + ' hover:border-indigo-400 transition">' + emoji + ' <span>' + users.length + '</span></button>';
+        }
+
+        const leftColumn = isGrouped
+          ? '<div class="w-9 shrink-0 text-[10px] text-zinc-600 opacity-0 group-hover:opacity-100 text-right pr-1 select-none pt-1">' + time + '</div>'
+          : '<div class="w-9 h-9 rounded-full flex items-center justify-center font-semibold text-xs text-white shrink-0 mt-0.5" style="background:' + msg.color + '">' + escapeHtml(msg.username[0].toUpperCase()) + '</div>';
+
+        const headerHtml = isGrouped
+          ? ''
+          : '<div class="flex items-baseline gap-2 mb-0.5"><span class="font-semibold text-[13px]" style="color:' + msg.color + '">' + escapeHtml(msg.username) + '</span><span class="text-[10px] text-zinc-500">' + time + '</span></div>';
+
+        const quickButtons = QUICK_EMOJIS.map(em =>
+          '<button type="button" data-action="react" data-id="' + msg.id + '" data-emoji="' + em + '" class="hover:bg-white/10 rounded-lg p-1 text-xs">' + em + '</button>'
+        ).join('');
+
+        wrapper.innerHTML =
+          leftColumn +
+          '<div class="flex-1 min-w-0">' +
+            headerHtml +
+            '<p class="text-[13.5px] leading-relaxed text-zinc-200 break-words whitespace-pre-wrap">' + escapeHtml(msg.text) + '</p>' +
+            (reactionsHtml ? '<div class="flex flex-wrap gap-1.5 mt-1.5">' + reactionsHtml + '</div>' : '') +
+          '</div>' +
+          '<div class="opacity-0 group-hover:opacity-100 flex items-center gap-0.5 bg-obsidian-850 border border-white/10 rounded-xl px-1.5 py-1 shadow-xl transition-opacity">' +
+            quickButtons +
+            (isMine ? '<button type="button" data-action="delete" data-id="' + msg.id + '" class="text-[11px] text-rose-400 hover:bg-rose-500/15 px-1.5 py-0.5 rounded-lg font-medium">Delete</button>' : '') +
+          '</div>';
+
+        wrapper.querySelectorAll('button[data-action="react"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (socket) socket.emit('message:react', { roomId: activeRoomId, messageId: btn.dataset.id, emoji: btn.dataset.emoji });
+          });
+        });
+        const delBtn = wrapper.querySelector('button[data-action="delete"]');
+        if (delBtn) {
+          delBtn.addEventListener('click', () => {
+            if (socket) socket.emit('message:delete', { roomId: activeRoomId, messageId: delBtn.dataset.id });
+          });
+        }
+
+        return wrapper;
+      }
+
+      function appendMessage(msg, animate) {
+        const isSameUser = lastRenderedMsg && lastRenderedMsg.userId === msg.userId;
+        const withinFiveMins = isSameUser && (new Date(msg.createdAt) - new Date(lastRenderedMsg.createdAt)) < 5 * 60 * 1000;
+        const isGrouped = Boolean(isSameUser && withinFiveMins);
+
+        document.getElementById('messagesContainer').appendChild(createMessageElement(msg, isGrouped, animate));
+        lastRenderedMsg = msg;
+      }
+
+      function renderTyping() {
+        const el = document.getElementById('typingIndicator');
+        const arr = Array.from(typingUsers);
+        if (arr.length === 0) {
+          el.textContent = '';
+          return;
+        }
+        el.textContent = arr.length === 1 ? arr[0] + ' is typing...' : arr.join(', ') + ' are typing...';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      checkSession();
+    });
+  </script>
+</body>
+</html>
