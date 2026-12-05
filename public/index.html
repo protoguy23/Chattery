@@ -558,5 +558,18 @@
       checkSession();
     });
   </script>
+  <!-- SLEEK CONTEXT MENU -->
+  <div id="contextMenu" class="hidden fixed z-50 min-w-[200px] bg-obsidian-900/95 backdrop-blur-xl border border-white/10 rounded-2xl p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.75)] text-xs select-none">
+    <!-- Quick Emoji Row (Shown on Messages) -->
+    <div id="ctxEmojiRow" class="flex items-center justify-between gap-1 px-1 py-1 mb-1 border-b border-white/10">
+      <button type="button" data-ctx-emoji="&#128077;" class="flex-1 py-1.5 rounded-xl hover:bg-white/10 text-sm transition cursor-pointer">&#128077;</button>
+      <button type="button" data-ctx-emoji="&#10084;&#65039;" class="flex-1 py-1.5 rounded-xl hover:bg-white/10 text-sm transition cursor-pointer">&#10084;&#65039;</button>
+      <button type="button" data-ctx-emoji="&#128514;" class="flex-1 py-1.5 rounded-xl hover:bg-white/10 text-sm transition cursor-pointer">&#128514;</button>
+      <button type="button" data-ctx-emoji="&#128293;" class="flex-1 py-1.5 rounded-xl hover:bg-white/10 text-sm transition cursor-pointer">&#128293;</button>
+    </div>
+
+    <!-- Action Items -->
+    <div id="ctxActions" class="space-y-0.5"></div>
+  </div>
 </body>
 </html>
