@@ -22,7 +22,12 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
     .msg-animate { animation: fadeSlideUp 0.18s ease-out forwards; }
+    .ctx-animate { animation: popIn 0.12s ease-out forwards; }
     .ambient-glow {
       background:
         radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.15), transparent 40%),
@@ -177,6 +182,17 @@
         </div>
       </form>
     </div>
+  </div>
+
+  <!-- SLEEK RIGHT-CLICK CONTEXT MENU -->
+  <div id="contextMenu" class="hidden fixed z-50 min-w-[205px] bg-obsidian-900/95 backdrop-blur-xl border border-white/10 rounded-2xl p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.8)] text-xs select-none ctx-animate">
+    <div id="ctxEmojiRow" class="flex items-center justify-between gap-1 px-1 py-1 mb-1 border-b border-white/10">
+      <button type="button" data-ctx-emoji="&#128077;" class="flex-1 py-1.5 rounded-xl hover:bg-white/10 text-sm transition cursor-pointer">&#128077;</button>
+      <button type="button" data-ctx-emoji="&#10084;&#65039;" class="flex-1 py-1.5 rounded-xl hover:bg-white/10 text-sm transition cursor-pointer">&#10084;&#65039;</button>
+      <button type="button" data-ctx-emoji="&#128514;" class="flex-1 py-1.5 rounded-xl hover:bg-white/10 text-sm transition cursor-pointer">&#128514;</button>
+      <button type="button" data-ctx-emoji="&#128293;" class="flex-1 py-1.5 rounded-xl hover:bg-white/10 text-sm transition cursor-pointer">&#128293;</button>
+    </div>
+    <div id="ctxActions" class="space-y-0.5"></div>
   </div>
 
   <script>
@@ -477,6 +493,7 @@
         const wrapper = document.createElement('div');
         wrapper.id = 'msg-' + msg.id;
         wrapper.dataset.grouped = isGrouped ? 'true' : 'false';
+        wrapper.dataset.username = msg.username;
         wrapper.className = 'group relative flex items-start gap-3.5 hover:bg-white/5 -mx-3 px-3 rounded-xl transition ' + (isGrouped ? 'py-0.5' : 'pt-3 pb-1 mt-1') + (animate ? ' msg-animate' : '');
 
         const time = new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -555,21 +572,139 @@
           .replace(/'/g, '&#39;');
       }
 
+      // --- Sleek Right-Click Context Menu ---
+      const contextMenu = document.getElementById('contextMenu');
+      const ctxEmojiRow = document.getElementById('ctxEmojiRow');
+      const ctxActions = document.getElementById('ctxActions');
+      let ctxTarget = null;
+
+      function hideContextMenu() {
+        contextMenu.classList.add('hidden');
+        ctxTarget = null;
+      }
+
+      function addContextItem(label, onClick, isDanger) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left px-3 py-2 rounded-xl font-medium transition cursor-pointer flex items-center justify-between ' +
+          (isDanger
+            ? 'text-rose-400 hover:bg-rose-500/15'
+            : 'text-zinc-200 hover:bg-indigo-500/20 hover:text-white');
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          onClick();
+          hideContextMenu();
+        });
+        ctxActions.appendChild(btn);
+      }
+
+      function showContextMenu(x, y, target) {
+        ctxTarget = target;
+        ctxActions.innerHTML = '';
+
+        if (target.type === 'message') {
+          ctxEmojiRow.classList.remove('hidden');
+
+          addContextItem('Reply / Quote', () => {
+            const input = document.getElementById('messageInput');
+            const snippet = target.text.length > 60 ? target.text.slice(0, 60) + '...' : target.text;
+            input.value = '> @' + target.username + ': ' + snippet + '\n' + input.value;
+            input.focus();
+          });
+
+          addContextItem('Copy Message Text', () => {
+            navigator.clipboard.writeText(target.text);
+          });
+
+          if (target.isMine) {
+            const divider = document.createElement('div');
+            divider.className = 'my-1 border-t border-white/10';
+            ctxActions.appendChild(divider);
+
+            addContextItem('Delete Message', () => {
+              if (socket) socket.emit('message:delete', { roomId: activeRoomId, messageId: target.id });
+            }, true);
+          }
+        } else if (target.type === 'channel') {
+          ctxEmojiRow.classList.add('hidden');
+
+          addContextItem('Open #' + target.name, () => {
+            joinRoom(target.id);
+            closeMobileDrawers();
+          });
+
+          addContextItem('Copy Channel Name', () => {
+            navigator.clipboard.writeText('#' + target.name);
+          });
+        }
+
+        contextMenu.classList.remove('hidden');
+
+        const rect = contextMenu.getBoundingClientRect();
+        const posX = Math.min(x, window.innerWidth - rect.width - 12);
+        const posY = Math.min(y, window.innerHeight - rect.height - 12);
+        contextMenu.style.left = Math.max(12, posX) + 'px';
+        contextMenu.style.top = Math.max(12, posY) + 'px';
+      }
+
+      ctxEmojiRow.querySelectorAll('button[data-ctx-emoji]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (ctxTarget && ctxTarget.type === 'message' && socket) {
+            socket.emit('message:react', {
+              roomId: activeRoomId,
+              messageId: ctxTarget.id,
+              emoji: btn.dataset.ctxEmoji
+            });
+          }
+          hideContextMenu();
+        });
+      });
+
+      document.getElementById('messagesContainer').addEventListener('contextmenu', function (e) {
+        const msgEl = e.target.closest('[id^="msg-"]');
+        if (!msgEl) return;
+        e.preventDefault();
+
+        const msgId = msgEl.id.replace('msg-', '');
+        const textEl = msgEl.querySelector('p');
+        const text = textEl ? textEl.textContent : '';
+        const hasDelete = Boolean(msgEl.querySelector('button[data-action="delete"]'));
+        const username = msgEl.dataset.username || 'user';
+
+        showContextMenu(e.clientX, e.clientY, {
+          type: 'message',
+          id: msgId,
+          text: text,
+          username: username,
+          isMine: hasDelete
+        });
+      });
+
+      document.getElementById('roomList').addEventListener('contextmenu', function (e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        e.preventDefault();
+        const name = btn.textContent.replace(/^#/, '').trim();
+        const room = rooms.find(r => r.name === name);
+        if (!room) return;
+
+        showContextMenu(e.clientX, e.clientY, {
+          type: 'channel',
+          id: room.id,
+          name: room.name
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!contextMenu.contains(e.target)) hideContextMenu();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') hideContextMenu();
+      });
+      document.getElementById('messagesContainer').addEventListener('scroll', hideContextMenu);
+
       checkSession();
     });
   </script>
-  <!-- SLEEK CONTEXT MENU -->
-  <div id="contextMenu" class="hidden fixed z-50 min-w-[200px] bg-obsidian-900/95 backdrop-blur-xl border border-white/10 rounded-2xl p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.75)] text-xs select-none">
-    <!-- Quick Emoji Row (Shown on Messages) -->
-    <div id="ctxEmojiRow" class="flex items-center justify-between gap-1 px-1 py-1 mb-1 border-b border-white/10">
-      <button type="button" data-ctx-emoji="&#128077;" class="flex-1 py-1.5 rounded-xl hover:bg-white/10 text-sm transition cursor-pointer">&#128077;</button>
-      <button type="button" data-ctx-emoji="&#10084;&#65039;" class="flex-1 py-1.5 rounded-xl hover:bg-white/10 text-sm transition cursor-pointer">&#10084;&#65039;</button>
-      <button type="button" data-ctx-emoji="&#128514;" class="flex-1 py-1.5 rounded-xl hover:bg-white/10 text-sm transition cursor-pointer">&#128514;</button>
-      <button type="button" data-ctx-emoji="&#128293;" class="flex-1 py-1.5 rounded-xl hover:bg-white/10 text-sm transition cursor-pointer">&#128293;</button>
-    </div>
-
-    <!-- Action Items -->
-    <div id="ctxActions" class="space-y-0.5"></div>
-  </div>
 </body>
 </html>
